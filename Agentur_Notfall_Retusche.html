@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentur Notfall-Retusche</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2ff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #f59e0b;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+    --border: #cbd5e1;
+    --radius: 16px;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Calibri, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f59e0b;
+    color: #1e293b;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 900;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: 0.2px;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+
+  .layout {
+    max-width: 1140px;
+    margin: 22px auto;
+    padding: 0 16px 40px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar h2 {
+    margin: 0 0 12px;
+    font-size: 1.02rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .case-btn {
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .case-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+  }
+
+  .case-btn.active {
+    background: var(--surface-2);
+    border-color: var(--primary);
+  }
+
+  .case-btn.done {
+    border-color: var(--ok);
+    background: #f0fdf4;
+  }
+
+  .case-icon {
+    font-size: 1.5rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .case-meta strong { display: block; font-size: 0.96rem; }
+  .case-meta small { color: var(--muted); font-size: 0.83rem; }
+
+  .main-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .client-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fffbeb;
+    border: 2px solid #fcd34d;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .call-banner {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    animation: pulseBorder 1.4s infinite;
+  }
+  .call-banner.show { display: flex; }
+
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+
+  .avatar-box {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .speech strong {
+    display: block;
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+  .speech p { margin: 0; font-size: 0.98rem; }
+
+  .step-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fcfdff;
+  }
+
+  .step-box.locked {
+    opacity: 0.45;
+    pointer-events: none;
+    filter: grayscale(0.5);
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .step-box.completed .step-num { background: var(--ok); }
+
+  .step-head h3 { margin: 0; font-size: 1.12rem; }
+
+  .choice-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    text-align: left;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-size: 0.98rem;
+    font-family: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .choice-btn:hover { border-color: var(--primary); background: #f8fafc; }
+  .choice-btn.correct { border-color: var(--ok); background: var(--ok-bg); font-weight: 700; }
+  .choice-btn.wrong { border-color: var(--bad); background: var(--bad-bg); }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.96rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); border: 1px solid #86efac; color: #14532d; }
+  .feedback.bad { background: var(--bad-bg); border: 1px solid #fca5a5; color: #7f1d1d; }
+
+  .workspace-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 680px) {
+    .workspace-split { grid-template-columns: 1fr; }
+  }
+
+  .dual-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .preview-frame {
+    background: #e2e8f0;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .preview-frame.checker {
+    background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+      linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+      linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #f8fafc;
+  }
+
+  .preview-frame img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    margin: 0 6px 8px 0;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .checklist {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    font-size: 0.95rem;
+  }
+  .checklist li { margin-bottom: 6px; }
+
+  .dropzone {
+    display: block;
+    border: 3px dashed #94a3b8;
+    border-radius: 14px;
+    padding: 22px 16px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+  .dropzone input { display: none; }
+
+  /* Vorher/Nachher Slider */
+  .compare-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 4 / 3;
+    margin: 14px auto;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: #0f172a;
+    user-select: none;
+  }
+  .compare-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+  }
+  .compare-after { clip-path: inset(0 0 0 50%); }
+  .compare-label {
+    position: absolute;
+    top: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15,23,42,0.75);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    z-index: 3;
+  }
+  .compare-label.left { left: 10px; }
+  .compare-label.right { right: 10px; }
+  .compare-slider {
+    width: 100%;
+    max-width: 560px;
+    display: block;
+    margin: 6px auto 0;
+    accent-color: var(--primary);
+  }
+
+  /* Konzertplakat Vorschau (Akte 2) */
+  .poster-stage {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 4 / 3;
+    margin: 14px auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 3px solid #312e81;
+    background: radial-gradient(circle at 50% 25%, #6366f1, #1e1b4b 72%);
+    box-shadow: 0 10px 24px rgba(30, 27, 75, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    color: #fff;
+  }
+  .poster-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fde047;
+    text-shadow: 0 3px 0 #7c2d12;
+  }
+  .poster-lama {
+    max-width: 68%;
+    max-height: 62%;
+    object-fit: contain;
+  }
+  .poster-sub {
+    background: rgba(15, 23, 42, 0.7);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  /* Ruhmeshalle */
+  .hall-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 720px) {
+    .hall-grid { grid-template-columns: 1fr; }
+  }
+  .hall-card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    text-align: center;
+  }
+  .hall-card.done { border-color: var(--ok); background: #f0fdf4; }
+
+  .review-card {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #fefce8;
+    border: 2px solid #facc15;
+    display: none;
+  }
+  .review-card.show { display: block; }
+  .stars { font-size: 1.5rem; letter-spacing: 2px; color: #eab308; }
+
+  .note-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    font-size: 0.88rem;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">NR</div>
+    <div>
+      <h1>Agentur Notfall-Retusche</h1>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="pill" id="stat-progress">0 / 3 Aufträge gerettet</div>
+    <div class="pill" id="stat-stars">★ 0 / 15 Sterne</div>
+    <button class="btn-ghost" id="btn-reset" title="Fortschritt löschen">Neu starten</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Auftrags-Akten</h2>
+
+    <button class="case-btn active" id="nav-case-1" data-case="1">
+      <div class="case-icon">🥨</div>
+      <div class="case-meta">
+        <strong>Akte 1: Senffleck</strong>
+        <small id="status-1">Offen · Klonen</small>
+      </div>
+    </button>
+
+    <button class="case-btn" id="nav-case-2" data-case="2">
+      <div class="case-icon">🦙</div>
+      <div class="case-meta">
+        <strong>Akte 2: Schul-Lama</strong>
+        <small id="status-2">Offen · Freistellen</small>
+      </div>
+    </button>
+
+    <button class="case-btn" id="nav-case-3" data-case="3">
+      <div class="case-icon">🐹</div>
+      <div class="case-meta">
+        <strong>Akte 3: Mond-Party</strong>
+        <small id="status-3">Offen · Ebenen</small>
+      </div>
+    </button>
+
+    <button class="case-btn" id="nav-case-4" data-case="4">
+      <div class="case-icon">🏆</div>
+      <div class="case-meta">
+        <strong>Ruhmeshalle</strong>
+        <small id="status-4">Dein Ausweis</small>
+      </div>
+    </button>
+
+    <div class="note-box">
+      <strong>Datenschutz-Garantie:</strong><br>
+      Alle Bilder bleiben auf deinem Gerät. Nichts wird ins Internet hochgeladen.
+    </div>
+  </aside>
+
+  <main class="main-card">
+    <!-- ==================== AKTE 1: KLONEN ==================== -->
+    <section id="view-case-1">
+      <div class="client-banner">
+        <div class="avatar-box" id="avatar-1"></div>
+        <div class="speech">
+          <strong>Bürgermeister Brösel (höchste Alarmstufe!)</strong>
+          <p>„Katastrophe! Auf dem Foto meiner Fest-Tischdecke klebt ein riesiger Senffleck! Die Presse kommt gleich – rette meine bayerischen Rauten in Photopea!“</p>
+        </div>
+      </div>
+
+      <div class="step-box" id="c1-step1">
+        <div class="step-head">
+          <div class="step-num">1</div>
+          <h3>Erst überlegen: Welches Werkzeug rettet das Rautenmuster?</h3>
+        </div>
+        <div class="choice-grid">
+          <button class="choice-btn" data-c1-choice="wrong1">A) Ich male mit dem normalen blauen Pinsel einfach über den Senffleck.</button>
+          <button class="choice-btn" data-c1-choice="right">B) Ich nehme den Klonen-Stempel und kopiere ein sauberes Rautenstück von nebenan.</button>
+          <button class="choice-btn" data-c1-choice="wrong2">C) Ich kippe und spiegele das ganze Bild.</button>
+        </div>
+        <div class="feedback" id="c1-fb1"></div>
+      </div>
+
+      <div class="step-box locked" id="c1-step2">
+        <div class="step-head">
+          <div class="step-num">2</div>
+          <h3>Rohbild holen &amp; in Photopea bearbeiten</h3>
+        </div>
+        <div class="workspace-split">
+          <div class="preview-frame">
+            <img id="c1-raw-img" alt="Tischdecke mit Senffleck">
+          </div>
+          <div>
+            <button class="btn-primary" id="c1-download">⬇ Rohbild herunterladen (auftrag1_tischdecke.png)</button>
+            <ol class="checklist">
+              <li>Öffne <strong>auftrag1_tischdecke.png</strong> in <strong>Photopea</strong>.</li>
+              <li>Wähle den <strong>Klonen-Stempel</strong> (Stempel-Symbol links).</li>
+              <li>Halte <strong>Alt</strong> gedrückt und klicke auf ein sauberes Rautenstück.</li>
+              <li>Stemple den Senffleck sauber weg und exportiere dein Bild als <strong>PNG</strong> oder <strong>JPG</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box locked" id="c1-step3">
+        <div class="step-head">
+          <div class="step-num">3</div>
+          <h3>Abnahme-Röhre: Gib dein gerettetes Bild ab!</h3>
+        </div>
+        <label class="dropzone" id="c1-drop">
+          <input type="file" id="c1-file" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Bild hier ablegen oder klicken zum Auswählen</strong><br>
+          <span style="color:var(--muted);font-size:0.9rem;">Wähle dein bearbeitetes Bild aus Photopea.</span>
+        </label>
+
+        <div id="c1-compare-area" style="display:none; margin-top:16px;">
+          <p style="margin:0 0 6px; font-weight:700; text-align:center;">Schiebe den Regler für den Vorher-Nachher-Vergleich:</p>
+          <div class="compare-wrap">
+            <span class="compare-label left">Vorher</span>
+            <span class="compare-label right">Dein Bild</span>
+            <img id="c1-before-img" alt="Vorher">
+            <img id="c1-after-img" class="compare-after" alt="Nachher">
+          </div>
+          <input type="range" min="0" max="100" value="50" class="compare-slider" id="c1-slider">
+        </div>
+
+        <div class="feedback" id="c1-fb-upload"></div>
+
+        <div id="c1-quiz-wrap" style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <p style="margin:0 0 10px; font-weight:700;">Kurze Chef-Frage vor der Bezahlung: Warum musstest du vor dem Stempeln mit Alt auf eine saubere Stelle klicken?</p>
+          <div class="choice-grid">
+            <button class="choice-btn" data-c1-quiz="wrong">Weil der Stempel sonst das ganze Bild löscht.</button>
+            <button class="choice-btn" data-c1-quiz="right">Damit Photopea weiß, welche saubere Bildstelle kopiert werden soll.</button>
+            <button class="choice-btn" data-c1-quiz="wrong">Damit die Tischdecke größer wird.</button>
+          </div>
+          <div class="feedback" id="c1-fb-quiz"></div>
+        </div>
+
+        <div class="review-card" id="c1-review">
+          <div class="stars">★★★★★</div>
+          <strong>Bürgermeister Brösel ist begeistert!</strong>
+          <p style="margin:4px 0 0;">„Unglaublich! Nicht ein Krümel Senf mehr zu sehen – und meine Rauten sind noch alle da! 5 Sterne!“</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AKTE 2: FREISTELLEN ==================== -->
+    <section id="view-case-2" style="display:none;">
+      <div class="client-banner">
+        <div class="avatar-box" id="avatar-2"></div>
+        <div class="speech">
+          <strong>Konzert-Chefin Klara Knall</strong>
+          <p>„Unser cooles Schul-Lama muss sofort aufs Konzertplakat! Aber bitte OHNE diese giftgrüne Wand im Hintergrund – mach es in Photopea zum durchsichtigen Sticker!“</p>
+        </div>
+      </div>
+
+      <div class="step-box" id="c2-step1">
+        <div class="step-head">
+          <div class="step-num">1</div>
+          <h3>Erst überlegen: Wie kommt das Lama ohne grüne Wand aufs Plakat?</h3>
+        </div>
+        <div class="choice-grid">
+          <button class="choice-btn" data-c2-choice="wrong1">A) Ich kopiere einfach das ganze grüne Foto direkt aufs Plakat.</button>
+          <button class="choice-btn" data-c2-choice="wrong2">B) Ich schiebe einfach einen Kasten über die grüne Wand.</button>
+          <button class="choice-btn" data-c2-choice="right">C) Ich stelle das Lama frei (lösche den Hintergrund) und speichere es als PNG.</button>
+        </div>
+        <div class="feedback" id="c2-fb1"></div>
+      </div>
+
+      <div class="step-box locked" id="c2-step2">
+        <div class="step-head">
+          <div class="step-num">2</div>
+          <h3>Rohbild holen &amp; in Photopea mit der Objektauswahl freistellen</h3>
+        </div>
+        <div class="workspace-split">
+          <div class="preview-frame">
+            <img id="c2-raw-img" alt="Schul-Lama vor grünem Hintergrund">
+          </div>
+          <div>
+            <button class="btn-primary" id="c2-download">⬇ Rohbild herunterladen (auftrag2_lama.png)</button>
+            <ol class="checklist">
+              <li>Öffne <strong>auftrag2_lama.png</strong> in <strong>Photopea</strong>.</li>
+              <li>Wähle das Werkzeug <strong>Objektauswahl</strong> und ziehe einen Rahmen um das Lama.</li>
+              <li>Kehre die Auswahl um (<em>Auswahl ➔ Umkehren</em>) und drücke <strong>Entf</strong>, bis das Schachbrettmuster sichtbar ist.</li>
+              <li>Exportiere das Lama unbedingt als <strong>PNG</strong> und <strong>heb dir diese Datei gut auf</strong> – du brauchst sie in Akte 3 noch einmal!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box locked" id="c2-step3">
+        <div class="step-head">
+          <div class="step-num">3</div>
+          <h3>Abnahme-Röhre: Teste dein Lama live auf dem Plakat!</h3>
+        </div>
+        <label class="dropzone" id="c2-drop">
+          <input type="file" id="c2-file" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Freigestelltes Lama hier ablegen oder auswählen</strong><br>
+          <span style="color:var(--muted);font-size:0.9rem;">Unsere Agentur prüft automatisch, ob der Hintergrund wirklich durchsichtig ist!</span>
+        </label>
+
+        <div id="c2-poster-area" style="display:none;">
+          <div class="poster-stage">
+            <div class="poster-title">★ SCHULFEST ROCKT! ★</div>
+            <img id="c2-poster-lama" class="poster-lama" alt="Dein Lama auf dem Plakat">
+            <div class="poster-sub">Freitag · 18:00 Uhr · Pausenhof-Bühne</div>
+          </div>
+        </div>
+
+        <div class="feedback" id="c2-fb-upload"></div>
+
+        <div id="c2-quiz-wrap" style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <p style="margin:0 0 10px; font-weight:700;">Letzter Check von Klara: Warum musstest du das freigestellte Lama als PNG und nicht als JPG speichern?</p>
+          <div class="choice-grid">
+            <button class="choice-btn" data-c2-quiz="right">Weil PNG durchsichtige Bereiche speichern kann, JPG aber immer eine Hintergrundfarbe draus macht.</button>
+            <button class="choice-btn" data-c2-quiz="wrong">Weil JPG nur Schwarz-Weiß-Bilder kann.</button>
+            <button class="choice-btn" data-c2-quiz="wrong">Weil Photopea kein JPG öffnen kann.</button>
+          </div>
+          <div class="feedback" id="c2-fb-quiz"></div>
+        </div>
+
+        <div class="review-card" id="c2-review">
+          <div class="stars">★★★★★</div>
+          <strong>Klara Knall jubelt!</strong>
+          <p style="margin:4px 0 0;">„Megacool! Das Lama schwebt perfekt auf der Bühne – ganz ohne grüne Wand! 5 Sterne!“</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AKTE 3: EBENEN + NOTFALL-ANRUF + LAMA AUF MOND ==================== -->
+    <section id="view-case-3" style="display:none;">
+      <div class="client-banner">
+        <div class="avatar-box" id="avatar-3"></div>
+        <div class="speech">
+          <strong>Weltraum-Bäcker Rudi Rakete</strong>
+          <p>„Mein Superhelden-Hamster braucht ein Werbefoto auf dem Mond! Setz ihn erstmal nach RECHTS – aber Vorsicht, ich ändere oft spontan meine Meinung!“</p>
+        </div>
+      </div>
+
+      <div class="step-box" id="c3-step1">
+        <div class="step-head">
+          <div class="step-num">1</div>
+          <h3>Erst überlegen: Wie kombinierst du Mond und Figuren zerstörungsfrei?</h3>
+        </div>
+        <div class="choice-grid">
+          <button class="choice-btn" data-c3-choice="wrong1">A) Ich verschmelze Hamster und Mond sofort zu einer einzigen Ebene.</button>
+          <button class="choice-btn" data-c3-choice="right">B) Ich lege jede Figur auf eine eigene Ebene über den Mond – so kann ich später alles frei verschieben.</button>
+          <button class="choice-btn" data-c3-choice="wrong2">C) Ich lege die Hamster-Ebene ganz nach unten unter den Mond.</button>
+        </div>
+        <div class="feedback" id="c3-fb1"></div>
+      </div>
+
+      <div class="step-box locked" id="c3-step2">
+        <div class="step-head">
+          <div class="step-num">2</div>
+          <h3>Beide Dateien holen &amp; Version 1 in Photopea bauen</h3>
+        </div>
+        <div class="workspace-split">
+          <div class="dual-preview">
+            <div class="preview-frame"><img id="c3-raw-mond" alt="Mond"><small>Mond-Hintergrund</small></div>
+            <div class="preview-frame checker"><img id="c3-raw-hamster" alt="Hamster"><small>Hamster (freigestellt)</small></div>
+          </div>
+          <div>
+            <button class="btn-primary" id="c3-dl-mond">⬇ 1. auftrag3_mond.png</button>
+            <button class="btn-primary" id="c3-dl-hamster">⬇ 2. auftrag3_hamster.png</button>
+            <ol class="checklist">
+              <li>Öffne <strong>auftrag3_mond.png</strong> in Photopea.</li>
+              <li>Ziehe <strong>auftrag3_hamster.png</strong> hinein (entsteht automatisch als <strong>eigene Ebene</strong>!).</li>
+              <li>Schiebe den Hamster auf die <strong>rechte Seite</strong> und exportiere <strong>Version 1</strong> als PNG.</li>
+              <li><strong>Wichtig:</strong> Lass das Projekt in Photopea noch offen!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box locked" id="c3-step3">
+        <div class="step-head">
+          <div class="step-num">3</div>
+          <h3>Abnahme Version 1 – und Achtung vor Rudis Sonderwunsch!</h3>
+        </div>
+        <label class="dropzone" id="c3-drop1">
+          <input type="file" id="c3-file1" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Version 1 (Hamster rechts) hier abgeben</strong>
+        </label>
+
+        <div class="call-banner" id="c3-call">
+          <div style="font-size:2.2rem;">📞🚨</div>
+          <div>
+            <strong style="color:#b91c1c;">NOTFALL-ANRUF VON RUDI RAKETE!</strong>
+            <p style="margin:2px 0 0;">„STOPP! Planänderung für die Mond-Party! Schiebe den Hamster blitzschnell ganz nach <strong>LINKS</strong> – und ziehe jetzt auch dein <strong>freigestelltes Schul-Lama aus Akte 2</strong> auf einer eigenen Ebene dazu nach <strong>RECHTS</strong> auf den Mond! Exportiere dann Version 2.“</p>
+          </div>
+        </div>
+
+        <div id="c3-v2-wrap" style="display:none; margin-top:12px;">
+          <label class="dropzone" id="c3-drop2">
+            <input type="file" id="c3-file2" accept="image/png,image/jpeg,image/webp">
+            <strong>📥 Version 2 (Hamster LINKS + freigestelltes Lama aus Akte 2 RECHTS) hier abgeben</strong>
+          </label>
+        </div>
+
+        <div id="c3-both-preview" class="dual-preview" style="display:none; margin-top:14px;">
+          <div class="preview-frame"><img id="c3-img-v1" alt="Version 1"><small>Version 1 (nur Hamster rechts)</small></div>
+          <div class="preview-frame"><img id="c3-img-v2" alt="Version 2"><small>Version 2 (Hamster links + Lama rechts)</small></div>
+        </div>
+
+        <div class="feedback" id="c3-fb-upload"></div>
+
+        <div id="c3-quiz-wrap" style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <p style="margin:0 0 10px; font-weight:700;">Rudis Abschluss-Frage: Warum konntest du den Hamster verschieben und das Lama dazusetzen, ohne ein Loch in den Mond zu reißen?</p>
+          <div class="choice-grid">
+            <button class="choice-btn" data-c3-quiz="wrong">Weil der Mond aus Gummi ist.</button>
+            <button class="choice-btn" data-c3-quiz="right">Weil Hamster und Lama auf eigenen Ebenen liegen und der Mond darunter unbeschädigt bleibt.</button>
+            <button class="choice-btn" data-c3-quiz="wrong">Weil man Bilder in Photopea gar nicht verändern kann.</button>
+          </div>
+          <div class="feedback" id="c3-fb-quiz"></div>
+        </div>
+
+        <div class="review-card" id="c3-review">
+          <div class="stars">★★★★★</div>
+          <strong>Rudi Rakete funkt aus dem All!</strong>
+          <p style="margin:4px 0 0;">„Legendär! Hamster links, Schul-Lama rechts und kein einziges Loch im Mond! Schau jetzt links in deine Ruhmeshalle!“</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RUHMESHALLE ==================== -->
+    <section id="view-case-4" style="display:none;">
+      <h2 style="margin-top:0;">🏆 Agentur-Ruhmeshalle &amp; Retusche-Ausweis</h2>
+      <p id="hall-summary" style="font-size:1.05rem;">Rette alle 3 Aufträge, um deinen offiziellen Meister-Ausweis der Agentur Notfall-Retusche freizuschalten!</p>
+      <div class="hall-grid" id="hall-grid"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'agentur_notfall_retusche_v3';
+  const defaultState = {
+    activeCase: 1,
+    c1: { step1: false, uploaded: false, quiz: false, stars: 0 },
+    c2: { step1: false, uploaded: false, quiz: false, stars: 0 },
+    c3: { step1: false, v1: false, v2: false, quiz: false, stars: 0 }
+  };
+
+  let state = loadState();
+  let c3v1Signature = null;
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && saved.c1 && saved.c2 && saved.c3) return saved;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderHeaderAndNav();
+  }
+
+  // ==================== AVATARE ====================
+  document.getElementById('avatar-1').innerHTML = `
+    <svg viewBox="0 0 64 64" width="62" height="62">
+      <circle cx="32" cy="36" r="18" fill="#fed7aa" stroke="#7c2d12" stroke-width="2"/>
+      <rect x="14" y="13" width="36" height="8" rx="3" fill="#1e293b"/>
+      <rect x="20" y="5" width="24" height="10" rx="2" fill="#334155"/>
+      <circle cx="26" cy="34" r="2.5" fill="#1e293b"/><circle cx="38" cy="34" r="2.5" fill="#1e293b"/>
+      <path d="M23 44 Q32 39 41 44" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+
+  document.getElementById('avatar-2').innerHTML = `
+    <svg viewBox="0 0 64 64" width="62" height="62">
+      <circle cx="32" cy="36" r="18" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+      <path d="M14 34 Q16 12 32 14 Q48 12 50 34" fill="#9333ea"/>
+      <rect x="19" y="30" width="11" height="7" rx="2" fill="#0f172a"/>
+      <rect x="34" y="30" width="11" height="7" rx="2" fill="#0f172a"/>
+      <line x1="30" y1="33" x2="34" y2="33" stroke="#0f172a" stroke-width="2"/>
+      <path d="M25 45 Q32 51 39 45" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+
+  document.getElementById('avatar-3').innerHTML = `
+    <svg viewBox="0 0 64 64" width="62" height="62">
+      <circle cx="32" cy="34" r="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+      <circle cx="32" cy="35" r="16" fill="#fed7aa" stroke="#7c2d12" stroke-width="2"/>
+      <circle cx="26" cy="33" r="2.5" fill="#1e293b"/><circle cx="38" cy="33" r="2.5" fill="#1e293b"/>
+      <path d="M25 42 Q32 48 39 42" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+
+  // ==================== ROHBILDER GENERIEREN (100% OFFLINE) ====================
+  function generateTischdecke() {
+    const c = document.createElement('canvas');
+    c.width = 800; c.height = 600;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 800, 600);
+    const size = 64;
+    for (let y = -100; y < 700; y += size) {
+      for (let x = -100; x < 900; x += size) {
+        ctx.fillStyle = '#1d74d8';
+        ctx.beginPath();
+        ctx.moveTo(x + size / 2, y);
+        ctx.lineTo(x + size, y + size / 2);
+        ctx.lineTo(x + size / 2, y + size);
+        ctx.lineTo(x, y + size / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.translate(650, 95); ctx.rotate(0.08);
+    ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 5;
+    ctx.fillRect(-105, -60, 210, 120); ctx.strokeRect(-105, -60, 210, 120);
+    ctx.fillStyle = '#854d0e'; ctx.font = 'bold 22px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('URKUNDE', 0, -18);
+    ctx.font = '15px system-ui, sans-serif';
+    ctx.fillText('Schönste Tischdecke', 0, 10);
+    ctx.fillText('1. Preis', 0, 34);
+    ctx.restore();
+
+    ctx.fillStyle = '#eab308';
+    ctx.beginPath(); ctx.ellipse(395, 305, 62, 42, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ca8a04';
+    ctx.beginPath(); ctx.ellipse(415, 295, 36, 24, 0.3, 0, Math.PI * 2); ctx.fill();
+    [[325, 280, 12], [465, 330, 14], [360, 355, 10], [445, 265, 9]].forEach(([dx, dy, r]) => {
+      ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.ellipse(378, 292, 16, 7, -0.3, 0, Math.PI * 2); ctx.fill();
+    return c.toDataURL('image/png');
+  }
+
+  function generateLama() {
+    const c = document.createElement('canvas');
+    c.width = 800; c.height = 600;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, 800, 600);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 7;
+
+    [280, 340, 445, 505].forEach(lx => {
+      ctx.beginPath(); ctx.roundRect(lx, 410, 34, 130, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.roundRect(lx, 515, 34, 25, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+    });
+    ctx.beginPath(); ctx.ellipse(410, 375, 145, 82, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(555, 345, 24, 32, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(265, 155, 76, 220, 35); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.roundRect(256, 285, 96, 32, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(272, 289, 16, 24); ctx.fillRect(308, 289, 16, 24);
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.ellipse(278, 108, 16, 46, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(326, 108, 16, 46, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(295, 175, 68, 48, -0.06, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.ellipse(246, 188, 34, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(236, 180, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(245, 194, 10, 0.15, Math.PI - 0.3); ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.roundRect(252, 152, 42, 24, 6); ctx.roundRect(302, 152, 42, 24, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(294, 162); ctx.lineTo(302, 162); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(260, 168); ctx.lineTo(272, 157); ctx.moveTo(310, 168); ctx.lineTo(322, 157); ctx.stroke();
+
+    ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(375, 310, 110, 82, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 48px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('♪', 430, 368);
+    return c.toDataURL('image/png');
+  }
+
+  function generateMond() {
+    const c = document.createElement('canvas');
+    c.width = 800; c.height = 600;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 600);
+    grad.addColorStop(0, '#020617'); grad.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 600);
+
+    ctx.fillStyle = '#fef08a';
+    for (let i = 0; i < 65; i++) {
+      const sx = (i * 137) % 790 + 5;
+      const sy = (i * 73) % 340 + 10;
+      const sr = (i % 3) + 1.2;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(110, 110, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(100, 102, 16, 0, Math.PI * 2); ctx.arc(124, 118, 12, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.ellipse(400, 590, 560, 260, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#94a3b8';
+    [[180, 460, 55, 20], [430, 495, 70, 24], [640, 455, 48, 18], [310, 415, 36, 14]].forEach(([x, y, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.fillStyle = '#64748b'; ctx.fillRect(394, 305, 12, 125);
+    ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(295, 250, 210, 65, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#78350f'; ctx.font = 'bold 22px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('MONDBÄCKEREI', 400, 290);
+    return c.toDataURL('image/png');
+  }
+
+  function generateHamster() {
+    const c = document.createElement('canvas');
+    c.width = 360; c.height = 360;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 360, 360);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(120, 175); ctx.lineTo(50, 305); ctx.lineTo(295, 305); ctx.lineTo(235, 175); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.ellipse(180, 235, 74, 82, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.ellipse(180, 248, 46, 56, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(124, 102, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(236, 102, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fda4af';
+    ctx.beginPath(); ctx.arc(124, 102, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(236, 102, 13, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.ellipse(180, 148, 72, 60, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.arc(138, 166, 26, 0, Math.PI * 2); ctx.arc(222, 166, 26, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath(); ctx.roundRect(122, 122, 116, 32, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(154, 138, 10, 0, Math.PI * 2); ctx.arc(206, 138, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(156, 138, 5, 0, Math.PI * 2); ctx.arc(204, 138, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(180, 162, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(180, 168, 12, 0.2, Math.PI - 0.2); ctx.stroke();
+
+    ctx.fillStyle = '#ef4444'; ctx.font = 'bold 42px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('★', 180, 260);
+    return c.toDataURL('image/png');
+  }
+
+  const rawTischdeckeUrl = generateTischdecke();
+  const rawLamaUrl = generateLama();
+  const rawMondUrl = generateMond();
+  const rawHamsterUrl = generateHamster();
+
+  document.getElementById('c1-raw-img').src = rawTischdeckeUrl;
+  document.getElementById('c1-before-img').src = rawTischdeckeUrl;
+  document.getElementById('c2-raw-img').src = rawLamaUrl;
+  document.getElementById('c3-raw-mond').src = rawMondUrl;
+  document.getElementById('c3-raw-hamster').src = rawHamsterUrl;
+
+  function triggerDownload(dataUrl, filename) {
+    const a = document.createElement('a');
+    a.href = dataUrl; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  document.getElementById('c1-download').addEventListener('click', () => triggerDownload(rawTischdeckeUrl, 'auftrag1_tischdecke.png'));
+  document.getElementById('c2-download').addEventListener('click', () => triggerDownload(rawLamaUrl, 'auftrag2_lama.png'));
+  document.getElementById('c3-dl-mond').addEventListener('click', () => triggerDownload(rawMondUrl, 'auftrag3_mond.png'));
+  document.getElementById('c3-dl-hamster').addEventListener('click', () => triggerDownload(rawHamsterUrl, 'auftrag3_hamster.png'));
+
+  function getImageSignature(img) {
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 30;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 40, 30);
+    return ctx.getImageData(0, 0, 40, 30).data;
+  }
+
+  function signatureDiff(a, b) {
+    if (!a || !b || a.length !== b.length) return 100;
+    let diff = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      diff += Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]);
+    }
+    return diff / (a.length / 4 * 3);
+  }
+
+  // ==================== NAVIGATION & UI ====================
+  function showCase(num) {
+    state.activeCase = num;
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`view-case-${i}`).style.display = num === i ? 'block' : 'none';
+      document.getElementById(`nav-case-${i}`).classList.toggle('active', num === i);
+    }
+    if (num === 4) renderHall();
+    saveState();
+  }
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById(`nav-case-${i}`).addEventListener('click', () => showCase(i));
+  }
+
+  function renderHall() {
+    const cases = [
+      { icon: '🥨', title: 'Akte 1: Senffleck (Klonen)', done: state.c1.quiz },
+      { icon: '🦙', title: 'Akte 2: Schul-Lama (Freistellen)', done: state.c2.quiz },
+      { icon: '🐹', title: 'Akte 3: Mond-Party (Ebenen)', done: state.c3.quiz }
+    ];
+    const doneAll = cases.every(x => x.done);
+    document.getElementById('hall-summary').innerHTML = doneAll
+      ? '🎉 <strong>HERZLICHEN GLÜCKWUNSCH!</strong> Du hast alle 3 Notfälle gerettet und erhältst den offiziellen <strong>Meister-Ausweis der Agentur Notfall-Retusche</strong>!'
+      : 'Rette alle 3 Aufträge, um deinen offiziellen Meister-Ausweis der Agentur Notfall-Retusche freizuschalten!';
+
+    document.getElementById('hall-grid').innerHTML = cases.map(c => `
+      <div class="hall-card ${c.done ? 'done' : ''}">
+        <div style="font-size:2.2rem;">${c.icon}</div>
+        <strong>${c.title}</strong>
+        <div class="stars" style="margin-top:6px;">${c.done ? '★★★★★' : '☆☆☆☆☆'}</div>
+        <small style="color:var(--muted);">${c.done ? 'Auftrag erfolgreich gerettet!' : 'Noch offen'}</small>
+      </div>
+    `).join('');
+  }
+
+  function renderHeaderAndNav() {
+    const doneCount = [state.c1.quiz, state.c2.quiz, state.c3.quiz].filter(Boolean).length;
+    const totalStars = (state.c1.stars||0) + (state.c2.stars||0) + (state.c3.stars||0);
+    document.getElementById('stat-progress').textContent = `${doneCount} / 3 Aufträge gerettet`;
+    document.getElementById('stat-stars').textContent = `★ ${totalStars} / 15 Sterne`;
+
+    const labels = [['c1', 'Klonen'], ['c2', 'Freistellen'], ['c3', 'Ebenen']];
+    labels.forEach(([key, label], idx) => {
+      const n = idx + 1;
+      const st = state[key];
+      document.getElementById(`nav-case-${n}`).classList.toggle('done', st.quiz);
+      document.getElementById(`status-${n}`).textContent = st.quiz ? `Gerettet · ★ ${st.stars}` : `Offen · ${label}`;
+      if (st.step1) {
+        document.getElementById(`${key}-step1`).classList.add('completed');
+        document.getElementById(`${key}-step2`).classList.remove('locked');
+        document.getElementById(`${key}-step3`).classList.remove('locked');
+      }
+      if (st.quiz) {
+        document.getElementById(`${key}-step3`).classList.add('completed');
+        document.getElementById(`${key}-review`).classList.add('show');
+      }
+    });
+    document.getElementById('nav-case-4').classList.toggle('done', doneCount === 3);
+    document.getElementById('status-4').textContent = doneCount === 3 ? 'Meister-Ausweis!' : `${doneCount}/3 erledigt`;
+  }
+
+  function setupDropzone(dropId, inputId, onFile) {
+    const drop = document.getElementById(dropId);
+    const input = document.getElementById(inputId);
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault(); drop.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+    });
+    input.addEventListener('change', () => {
+      if (input.files && input.files[0]) onFile(input.files[0]);
+    });
+  }
+
+  // ==================== AKTE 1 ====================
+  document.querySelectorAll('[data-c1-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.c1Choice;
+      const fb = document.getElementById('c1-fb1');
+      document.querySelectorAll('[data-c1-choice]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (val === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Genau richtig! Der Klonen-Stempel kopiert das saubere Rautenmuster über den Fleck.';
+        state.c1.step1 = true; saveState();
+      } else if (val === 'wrong1') {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Bürgermeister Brösel ruft: „Halt! Wenn du einfach blau drübermalst, sind meine schönen Rauten weg!“';
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Bürgermeister Brösel stöhnt: „Dann klebt der Senf nur auf der anderen Seite!“';
+      }
+    });
+  });
+
+  setupDropzone('c1-drop', 'c1-file', file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        document.getElementById('c1-after-img').src = e.target.result;
+        document.getElementById('c1-compare-area').style.display = 'block';
+        const c = document.createElement('canvas'); c.width = 400; c.height = 300;
+        const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 400, 300);
+        const data = ctx.getImageData(160, 120, 80, 60).data;
+        let yellow = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] > 180 && data[i+1] > 130 && data[i+2] < 80) yellow++;
+        }
+        const fb = document.getElementById('c1-fb-upload');
+        if (yellow / (80 * 60) > 0.18) {
+          fb.className = 'feedback show bad';
+          fb.textContent = 'Bürgermeister Brösel schaut genau hin: „Da ist ja noch ganz viel gelber Senf in der Mitte! Hast du wirklich das bearbeitete Bild gespeichert?“';
+          document.getElementById('c1-quiz-wrap').style.display = 'none';
+        } else {
+          fb.className = 'feedback show ok';
+          fb.textContent = 'Super gemacht! Der Senffleck ist weg! Beantworte noch die kurze Chef-Frage.';
+          state.c1.uploaded = true; document.getElementById('c1-quiz-wrap').style.display = 'block'; saveState();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('c1-slider').addEventListener('input', e => {
+    document.getElementById('c1-after-img').style.clipPath = `inset(0 0 0 ${100 - e.target.value}%)`;
+  });
+
+  document.querySelectorAll('[data-c1-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fb = document.getElementById('c1-fb-quiz');
+      document.querySelectorAll('[data-c1-quiz]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (btn.dataset.c1Quiz === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Richtig! Akte 1 ist gerettet – weiter zu Akte 2!';
+        state.c1.quiz = true; state.c1.stars = 5; saveState();
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Nicht ganz! Woher weiß der Stempel, welches Muster er auf den Fleck kopieren soll?';
+      }
+    });
+  });
+
+  // ==================== AKTE 2 ====================
+  document.querySelectorAll('[data-c2-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.c2Choice;
+      const fb = document.getElementById('c2-fb1');
+      document.querySelectorAll('[data-c2-choice]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (val === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Genau richtig! Nur durch Freistellen + PNG bleibt der Hintergrund durchsichtig.';
+        state.c2.step1 = true; saveState();
+      } else if (val === 'wrong1') {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Klara Knall ruft: „Oh nein! Dann klebt ja die ganze giftgrüne Wand als hässlicher Kasten auf unserem Plakat!“';
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Klara Knall schüttelt den Kopf: „Ein anderer Kasten hinter dem Lama sieht genauso komisch aus!“';
+      }
+    });
+  });
+
+  setupDropzone('c2-drop', 'c2-file', file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        document.getElementById('c2-poster-lama').src = e.target.result;
+        document.getElementById('c2-poster-area').style.display = 'block';
+        const c = document.createElement('canvas'); c.width = 240; c.height = 180;
+        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 240, 180); ctx.drawImage(img, 0, 0, 240, 180);
+        const data = ctx.getImageData(0, 0, 240, 180).data;
+        let trans = 0, green = 0, total = 240 * 180;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i+3] < 50) trans++;
+          else if (data[i+1] > 165 && data[i] < 95 && data[i+2] < 130) green++;
+        }
+        const fb = document.getElementById('c2-fb-upload');
+        if (trans / total < 0.15) {
+          fb.className = 'feedback show bad';
+          fb.textContent = 'Klara Knall erschrickt: „Da klebt ja noch der ganze Kasten am Lama! Hast du den Hintergrund gelöscht (Schachbrett) und als PNG gespeichert?“';
+          document.getElementById('c2-quiz-wrap').style.display = 'none';
+        } else if (green / total > 0.12) {
+          fb.className = 'feedback show bad';
+          fb.textContent = 'Fast geschafft! Man sieht noch zu viel von der grünen Wand. Lösche die Reste in Photopea und lade neu hoch!';
+          document.getElementById('c2-quiz-wrap').style.display = 'none';
+        } else {
+          fb.className = 'feedback show ok';
+          fb.textContent = 'Volltreffer! Der Hintergrund ist sauber weg und das Lama rockt das Plakat! Beantworte noch Klaras Frage.';
+          state.c2.uploaded = true; document.getElementById('c2-quiz-wrap').style.display = 'block'; saveState();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.querySelectorAll('[data-c2-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fb = document.getElementById('c2-fb-quiz');
+      document.querySelectorAll('[data-c2-quiz]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (btn.dataset.c2Quiz === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Perfekt erklärt! Akte 2 ist gerettet – auf zu Akte 3 (nimm dein Lama-PNG gleich mit!).';
+        state.c2.quiz = true; state.c2.stars = 5; saveState();
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Knapp daneben! Welches Dateiformat kann das grau-weiße Schachbrettmuster (Transparenz) speichern?';
+      }
+    });
+  });
+
+  // ==================== AKTE 3: EBENEN + NOTFALL-ANRUF + LAMA AUF MOND ====================
+  document.querySelectorAll('[data-c3-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.c3Choice;
+      const fb = document.getElementById('c3-fb1');
+      document.querySelectorAll('[data-c3-choice]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (val === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Genau! Mit eigenen Ebenen über dem Mond bleibst du flexibel für jede Änderung.';
+        state.c3.step1 = true; saveState();
+      } else if (val === 'wrong1') {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Rudi warnt: „Wenn alles auf einer Ebene klebt, reißt du beim Verschieben ein riesiges Loch in meinen Mond!“';
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Rudi lacht: „Unter der Mond-Ebene? Dann ist mein Super-Hamster ja komplett unsichtbar!“';
+      }
+    });
+  });
+
+  setupDropzone('c3-drop1', 'c3-file1', file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        c3v1Signature = getImageSignature(img);
+        document.getElementById('c3-img-v1').src = e.target.result;
+        document.getElementById('c3-call').classList.add('show');
+        document.getElementById('c3-v2-wrap').style.display = 'block';
+        state.c3.v1 = true; saveState();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  setupDropzone('c3-drop2', 'c3-file2', file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const sig2 = getImageSignature(img);
+        const fb = document.getElementById('c3-fb-upload');
+        document.getElementById('c3-img-v2').src = e.target.result;
+        document.getElementById('c3-both-preview').style.display = 'grid';
+
+        if (c3v1Signature && signatureDiff(c3v1Signature, sig2) < 3.5) {
+          fb.className = 'feedback show bad';
+          fb.textContent = 'Rudi Rakete staunt: „Das ist ja noch genau dasselbe Bild! Schiebe den Hamster nach links, füge dein Lama aus Akte 2 rechts hinzu und exportiere Version 2 neu!“';
+          document.getElementById('c3-quiz-wrap').style.display = 'none';
+        } else {
+          fb.className = 'feedback show ok';
+          fb.textContent = 'Was für eine geniale Mond-Party! Vergleiche Version 1 und Version 2 und beantworte noch Rudis letzte Frage.';
+          state.c3.v2 = true; document.getElementById('c3-quiz-wrap').style.display = 'block'; saveState();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.querySelectorAll('[data-c3-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fb = document.getElementById('c3-fb-quiz');
+      document.querySelectorAll('[data-c3-quiz]').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (btn.dataset.c3Quiz === 'right') {
+        btn.classList.add('correct'); fb.className = 'feedback show ok';
+        fb.textContent = 'Volltreffer! Alle 3 Aufträge sind gerettet – schau jetzt links in deine Ruhmeshalle!';
+        state.c3.quiz = true; state.c3.stars = 5; saveState();
+      } else {
+        btn.classList.add('wrong'); fb.className = 'feedback show bad';
+        fb.textContent = 'Nicht ganz! Überlege, warum der Mond beim Verschieben des Hamsters heil geblieben ist.';
+      }
+    });
+  });
+
+  // Reset
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (confirm('Möchtest du deinen gesamten Fortschritt zurücksetzen?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+
+  showCase(state.activeCase || 1);
+})();
+</script>
+</body>
+</html>
