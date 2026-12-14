@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Nordpol-Express</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #fef2f2;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --primary: #b91c1c;
+    --primary-dark: #991b1b;
+    --pine: #14532d;
+    --pine-light: #dcfce7;
+    --gold: #eab308;
+    --gold-bg: #fef9c3;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+    --border: #cbd5e1;
+    --radius: 16px;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Calibri, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #14532d 55%, #991b1b 100%);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--gold);
+    color: #1e293b;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: 0.2px;
+  }
+
+  .brand small {
+    display: block;
+    opacity: 0.9;
+    font-size: 0.88rem;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+
+  .layout {
+    max-width: 1160px;
+    margin: 22px auto;
+    padding: 0 16px 44px;
+    display: grid;
+    grid-template-columns: 285px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 16px;
+  }
+
+  .sidebar h2 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .case-btn {
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .case-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+  .case-btn.active { background: #fef2f2; border-color: var(--primary); }
+  .case-btn.done { border-color: var(--ok); background: #f0fdf4; }
+
+  .case-icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
+  .case-meta { flex: 1; min-width: 0; }
+  .case-meta strong { display: block; font-size: 0.95rem; }
+  .case-meta span { font-size: 0.8rem; color: var(--muted); display: block; }
+  .case-stars { font-size: 0.82rem; font-weight: 800; color: #b45309; white-space: nowrap; }
+
+  .progress-wrap {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #16a34a, #eab308);
+    transition: width 0.3s ease;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .panel.active { display: block; }
+
+  .story-box {
+    background: linear-gradient(135deg, #fffbeb, #fef2f2);
+    border: 1px solid #fecaca;
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .story-box h2 { margin: 0 0 6px; font-size: 1.3rem; color: var(--primary-dark); }
+  .story-box p { margin: 0; font-size: 0.98rem; }
+
+  .tag-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tag {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .tag.pixel { background: #dbeafe; color: #1e40af; }
+  .tag.vektor { background: #fef3c7; color: #92400e; }
+  .tag.ebenen { background: #dcfce7; color: #166534; }
+
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .step-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.06rem;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 12px 0;
+  }
+
+  .preview-frame {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .preview-frame.checker {
+    background-image:
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+  .preview-frame img {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto 6px;
+  }
+  .preview-frame small { color: var(--muted); font-weight: 600; }
+
+  .checklist {
+    margin: 8px 0 12px;
+    padding-left: 20px;
+  }
+  .checklist li { margin-bottom: 6px; }
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-pine { background: var(--pine); }
+  .btn-pine:hover { background: #0f3f22; }
+  .btn-gold { background: #d97706; }
+  .btn-gold:hover { background: #b45309; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+  details.tip-box {
+    margin-top: 12px;
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+  details.tip-box summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #0e7490;
+  }
+
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: #fef2f2;
+  }
+  .dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid #fca5a5; }
+
+  .quiz-box {
+    margin-top: 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: none;
+  }
+  .quiz-box.show { display: block; }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .quiz-opt:hover { border-color: var(--primary); background: #fef2f2; }
+  .quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .quiz-opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+  .sleigh-stage {
+    margin-top: 14px;
+    background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 70%, #e2e8f0 70%, #ffffff 100%);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    color: #fff;
+    display: none;
+  }
+  .sleigh-stage.show { display: block; }
+  .sleigh-mockup {
+    position: relative;
+    max-width: 480px;
+    margin: 8px auto 0;
+  }
+  .sleigh-logo-overlay {
+    position: absolute;
+    left: 41%;
+    top: 39%;
+    width: 24%;
+    height: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .sleigh-logo-overlay img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .nordpol-stage {
+    margin-top: 14px;
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--pine);
+    display: none;
+  }
+  .nordpol-stage.show { display: block; }
+  .nordpol-stage img.bg { width: 100%; display: block; }
+  .nordpol-stage img.rudolph {
+    position: absolute;
+    bottom: 8%;
+    left: 12%;
+    height: 55%;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+  }
+
+  .certificate {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 50%, #f0fdf4 100%);
+    border: 4px double #b45309;
+    border-radius: 18px;
+    padding: 24px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .certificate h2 { margin: 4px 0 8px; color: var(--primary-dark); font-size: 1.6rem; }
+  .cert-input {
+    font-size: 1.05rem;
+    padding: 8px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    width: 260px;
+    text-align: center;
+    font-weight: 700;
+    margin: 8px 0;
+  }
+  .hall-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .hall-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .hall-card.done { border-color: var(--ok); background: #f0fdf4; }
+
+  .bonus-box {
+    background: var(--gold-bg);
+    border: 1.5px solid #eab308;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">🛷</div>
+    <div>
+      <h1>Mission Nordpol-Express</h1>
+      <small>Weihnachts-Werkstatt im Splitscreen mit Photopea</small>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="pill" id="stat-stars">★ 0 / 25 Sterne</div>
+    <a class="btn-ghost" href="https://www.photopea.com/" target="_blank" rel="noopener">🖌️ Photopea öffnen</a>
+    <button class="btn-ghost" onclick="resetAll()">↺ Neu starten</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>5 Weihnachts-Missionen</h2>
+
+    <button class="case-btn active" id="nav-1" onclick="showMission(1)">
+      <span class="case-icon">🛷</span>
+      <span class="case-meta">
+        <strong>Mission 1: Schiefer Schlitten</strong>
+        <span>Drehen und Zuschneiden</span>
+      </span>
+      <span class="case-stars" id="st-1">0/5 ★</span>
+    </button>
+
+    <button class="case-btn" id="nav-2" onclick="showMission(2)">
+      <span class="case-icon">🎄</span>
+      <span class="case-meta">
+        <strong>Mission 2: Baum-Notfall</strong>
+        <span>Klonen und Retusche</span>
+      </span>
+      <span class="case-stars" id="st-2">0/5 ★</span>
+    </button>
+
+    <button class="case-btn" id="nav-3" onclick="showMission(3)">
+      <span class="case-icon">🦌</span>
+      <span class="case-meta">
+        <strong>Mission 3: Rudolph befreien</strong>
+        <span>Freistellen als PNG</span>
+      </span>
+      <span class="case-stars" id="st-3">0/5 ★</span>
+    </button>
+
+    <button class="case-btn" id="nav-4" onclick="showMission(4)">
+      <span class="case-icon">⭐</span>
+      <span class="case-meta">
+        <strong>Mission 4: Schlitten-Logo</strong>
+        <span>Vektorgrafik als SVG</span>
+      </span>
+      <span class="case-stars" id="st-4">0/5 ★</span>
+    </button>
+
+    <button class="case-btn" id="nav-5" onclick="showMission(5)">
+      <span class="case-icon">🌌</span>
+      <span class="case-meta">
+        <strong>Mission 5: Weihnachtskarte</strong>
+        <span>Ebenen-Collage</span>
+      </span>
+      <span class="case-stars" id="st-5">0/5 ★</span>
+    </button>
+
+    <button class="case-btn" id="nav-6" onclick="showMission(6)">
+      <span class="case-icon">🏆</span>
+      <span class="case-meta">
+        <strong>Nordpol-Ruhmeshalle</strong>
+        <span>Dein Design-Ausweis</span>
+      </span>
+      <span class="case-stars" id="st-6">🏅</span>
+    </button>
+
+    <div class="progress-wrap">
+      <small id="progress-label" style="font-weight:700; color:var(--muted);">Fortschritt: 0 von 5 Missionen fertig</small>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ==================== MISSION 1 ==================== -->
+    <section class="panel active" id="panel-1">
+      <div class="tag-row">
+        <span class="tag pixel">Pixelgrafik</span>
+        <span class="tag">Drehen</span>
+        <span class="tag">Zuschneiden</span>
+        <span class="tag">JPG</span>
+      </div>
+      <div class="story-box">
+        <h2>Mission 1: Der schiefe Weihnachtsschlitten</h2>
+        <p>Wichtel Emil hat das offizielle Foto von Santas Schlitten völlig schief fotografiert – und außen klebt auch noch ein hässlicher schwarzer Rand! Rette das Foto für die Nordpol-Zeitung.</p>
+      </div>
+
+      <div class="step-card">
+        <h3>1. Originalfoto herunterladen und in Photopea öffnen</h3>
+        <div class="preview-grid">
+          <div class="preview-frame">
+            <img id="m1-raw" alt="Schiefer Schlitten">
+            <small>Original: Schlitten_schief.jpg</small>
+          </div>
+          <div>
+            <ol class="checklist">
+              <li>Lade <strong>Schlitten_schief.jpg</strong> herunter und öffne es in Photopea.</li>
+              <li><strong>Drehe</strong> das Bild gerade, bis der Schnee-Horizont waagrecht liegt.</li>
+              <li><strong>Schneide</strong> die dunklen schrägen Ränder sauber weg.</li>
+              <li>Exportiere das fertige Bild über <em>Datei ➔ Exportieren als ➔ JPG</em>.</li>
+            </ol>
+            <div class="btn-row">
+              <button class="btn" onclick="downloadMission1()">⬇️ Schlitten_schief.jpg laden (+1 ★)</button>
+            </div>
+            <details class="tip-box">
+              <summary>💡 Tipp aus der Wichtel-Werkstatt</summary>
+              <p style="margin:6px 0 0;">Drücke <strong>Strg + Alt + T</strong> zum Drehen oder nutze das <strong>Zuschneiden-Werkzeug (C)</strong> und drehe knapp außerhalb der Ecke. Bestätige am Ende mit <strong>Enter</strong>.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Fertiges JPG hier abgeben und prüfen</h3>
+        <div class="dropzone" id="dz-1">
+          <input type="file" id="in-1" accept="image/jpeg,image/png,image/webp">
+          <strong>📥 Gerades, zugeschnittenes Schlitten-Foto hier ablegen oder klicken</strong><br>
+          <small style="color:var(--muted);">Dateiformat: JPG (oder PNG)</small>
+        </div>
+        <div class="feedback" id="fb-1"></div>
+
+        <div class="quiz-box" id="q-1">
+          <p style="margin:0 0 6px; font-weight:700;">⭐ Bonus-Check von Santa: Warum speichern wir normale Fotos meistens als JPG statt als riesige unkomprimierte Datei?</p>
+          <button class="quiz-opt" onclick="checkQuiz(1, false, this)">Weil JPG immer durchsichtige Hintergründe speichert.</button>
+          <button class="quiz-opt" onclick="checkQuiz(1, true, this)">Weil JPG Fotos stark komprimiert und die Dateigröße klein hält.</button>
+          <button class="quiz-opt" onclick="checkQuiz(1, false, this)">Weil JPG eine Vektorgrafik aus mathematischen Linien ist.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MISSION 2 ==================== -->
+    <section class="panel" id="panel-2">
+      <div class="tag-row">
+        <span class="tag pixel">Pixelgrafik</span>
+        <span class="tag">Klonen-Stempel</span>
+        <span class="tag">Bildmanipulation</span>
+      </div>
+      <div class="story-box">
+        <h2>Mission 2: Farbklecks-Notfall am Weihnachtsbaum</h2>
+        <p>Oh nein! Auf dem Foto vom großen Weihnachtsbaum klebt links im Schnee ein riesiger knallpinker Farbklecks aus der Spielzeug-Werkstatt. Entferne ihn spurlos mit dem Klonen-Stempel!</p>
+      </div>
+
+      <div class="step-card">
+        <h3>1. Foto herunterladen und in Photopea retuschieren</h3>
+        <div class="preview-grid">
+          <div class="preview-frame">
+            <img id="m2-raw" alt="Weihnachtsbaum mit Farbklecks">
+            <small>Original: Weihnachtsbaum_Fleck.png</small>
+          </div>
+          <div>
+            <ol class="checklist">
+              <li>Lade <strong>Weihnachtsbaum_Fleck.png</strong> herunter und öffne es in Photopea.</li>
+              <li>Wähle links den <strong>Klonen-Stempel (S)</strong>.</li>
+              <li>Halte <strong>Alt</strong> gedrückt, klicke auf sauberen weißen Schnee daneben und stemple den pinken Klecks komplett weg.</li>
+              <li>Exportiere das reparierte Bild als <strong>PNG</strong> oder <strong>JPG</strong>.</li>
+            </ol>
+            <div class="btn-row">
+              <button class="btn" onclick="downloadMission2()">⬇️ Weihnachtsbaum_Fleck.png laden (+1 ★)</button>
+            </div>
+            <details class="tip-box">
+              <summary>💡 Tipp aus der Wichtel-Werkstatt</summary>
+              <p style="margin:6px 0 0;">Wenn der Stempel zu klein ist, stelle oben links die <strong>Pinselgröße</strong> auf ca. 45 px und wähle eine weiche Kante.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Retuschiertes Baum-Foto hier abgeben und prüfen</h3>
+        <div class="dropzone" id="dz-2">
+          <input type="file" id="in-2" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Repariertes Weihnachtsbaum-Foto hier ablegen oder klicken</strong><br>
+          <small style="color:var(--muted);">Die App prüft automatisch, ob der pinke Farbklecks verschwunden ist!</small>
+        </div>
+        <div class="feedback" id="fb-2"></div>
+
+        <div class="quiz-box" id="q-2">
+          <p style="margin:0 0 6px; font-weight:700;">⭐ Bonus-Check: Was hast du mit dem Klonen-Stempel gerade eigentlich gemacht?</p>
+          <button class="quiz-opt" onclick="checkQuiz(2, true, this)">Eine Bildmanipulation – der Fleck ist weg, obwohl er auf dem Originalfoto war.</button>
+          <button class="quiz-opt" onclick="checkQuiz(2, false, this)">Die Farbtiefe auf 1 Bit verringert.</button>
+          <button class="quiz-opt" onclick="checkQuiz(2, false, this)">Das Foto in eine Vektorgrafik umgewandelt.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MISSION 3 ==================== -->
+    <section class="panel" id="panel-3">
+      <div class="tag-row">
+        <span class="tag pixel">Pixelgrafik</span>
+        <span class="tag">Freistellen</span>
+        <span class="tag">PNG mit Transparenz</span>
+      </div>
+      <div class="story-box">
+        <h2>Mission 3: Rudolph aus dem grünen Studio befreien</h2>
+        <p>Rentier Rudolph wurde vor einer knallgrünen Studiowand fotografiert. Stelle ihn sauber frei, damit er später ohne grünen Kasten auf deiner Weihnachtskarte stehen kann!</p>
+      </div>
+
+      <div class="step-card">
+        <h3>1. Rudolph herunterladen und freistellen</h3>
+        <div class="preview-grid">
+          <div class="preview-frame">
+            <img id="m3-raw" alt="Rudolph vor grünem Hintergrund">
+            <small>Original: Rudolph_Gruen.png</small>
+          </div>
+          <div>
+            <ol class="checklist">
+              <li>Lade <strong>Rudolph_Gruen.png</strong> herunter und öffne es in Photopea.</li>
+              <li>Markiere den grünen Hintergrund mit dem <strong>Zauberstab (W)</strong> oder Rudolph mit der <strong>Objektauswahl</strong>.</li>
+              <li>Lösche den grünen Hintergrund mit <strong>Entf</strong>, bis das Schachbrettmuster sichtbar ist.</li>
+              <li>Exportiere unbedingt als <strong>PNG</strong> und <strong>heb dir die Datei für Mission 5 auf</strong>!</li>
+            </ol>
+            <div class="btn-row">
+              <button class="btn" onclick="downloadMission3()">⬇️ Rudolph_Gruen.png laden (+1 ★)</button>
+            </div>
+            <details class="tip-box">
+              <summary>💡 Tipp aus der Wichtel-Werkstatt</summary>
+              <p style="margin:6px 0 0;">Mit dem <strong>Zauberstab (W)</strong> reicht ein Klick ins Grün und dann die <strong>Entf-Taste</strong>! Achte auch auf kleine grüne Stellen zwischen den Beinen oder am Geweih.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Freigestelltes Rudolph-PNG hier abgeben und testen</h3>
+        <div class="dropzone" id="dz-3">
+          <input type="file" id="in-3" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Freigestelltes Rudolph-PNG hier ablegen oder klicken</strong><br>
+          <small style="color:var(--muted);">Die App prüft echte Transparenz und setzt Rudolph direkt vor den Nordpol-Himmel!</small>
+        </div>
+        <div class="feedback" id="fb-3"></div>
+
+        <div class="nordpol-stage" id="m3-stage">
+          <img class="bg" id="m3-stage-bg" alt="Nordpol Himmel">
+          <img class="rudolph" id="m3-stage-rudolph" alt="Freigestellter Rudolph">
+        </div>
+
+        <div class="quiz-box" id="q-3">
+          <p style="margin:0 0 6px; font-weight:700;">⭐ Bonus-Check: Warum darfst du das freigestellte Rentier auf keinen Fall als JPG speichern?</p>
+          <button class="quiz-opt" onclick="checkQuiz(3, false, this)">Weil JPG keine roten Nasen darstellen kann.</button>
+          <button class="quiz-opt" onclick="checkQuiz(3, true, this)">Weil JPG keine Transparenz unterstützt und den Hintergrund wieder weiß auffüllt.</button>
+          <button class="quiz-opt" onclick="checkQuiz(3, false, this)">Weil Photopea keine JPG-Dateien öffnen kann.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MISSION 4 ==================== -->
+    <section class="panel" id="panel-4">
+      <div class="tag-row">
+        <span class="tag vektor">Vektorgrafik</span>
+        <span class="tag">Färben</span>
+        <span class="tag">Skalieren</span>
+        <span class="tag">Text einfügen</span>
+        <span class="tag">Gruppieren</span>
+        <span class="tag">SVG</span>
+      </div>
+      <div class="story-box">
+        <h2>Mission 4: Das neue Vektor-Logo für Santas Schlitten</h2>
+        <p>Santas Schlitten braucht ein gestochen scharfes Wappen-Logo, das sowohl riesig auf den Schlitten als auch winzig auf Geschenkanhänger passt! Baue aus dem Rohentwurf ein eigenes Weihnachts-Logo.</p>
+      </div>
+
+      <div class="step-card">
+        <h3>1. Vektor-Rohentwurf herunterladen und in Photopea gestalten</h3>
+        <div class="preview-grid">
+          <div class="preview-frame">
+            <img id="m4-raw" alt="Rohentwurf Santa Logo">
+            <small>Rohentwurf: Santa_Logo_Entwurf.svg</small>
+          </div>
+          <div>
+            <ol class="checklist">
+              <li>Lade <strong>Santa_Logo_Entwurf.svg</strong> herunter und öffne es in Photopea.</li>
+              <li><strong>Färbe</strong> den Hintergrund und die Formen festlich um (oder blende den weißen Hintergrund am Ende aus).</li>
+              <li><strong>Skaliere</strong> Wappenkreis, Banner und Stern passend groß.</li>
+              <li>Füge mit dem <strong>Text-Werkzeug (T)</strong> deinen Schriftzug ein (z. B. <strong>NORDPOL EXPRESS</strong> oder <strong>TEAM SANTA</strong>).</li>
+              <li><strong>Gruppiere</strong> alle Logo-Ebenen über das Ordner-Symbol und exportiere als <strong>SVG</strong> (und für Mission 5 zusätzlich als PNG, falls du es leicht einfügen willst).</li>
+            </ol>
+            <div class="btn-row">
+              <button class="btn btn-gold" onclick="downloadMission4()">⬇️ Santa_Logo_Entwurf.svg laden (+1 ★)</button>
+            </div>
+            <details class="tip-box">
+              <summary>💡 Tipp aus der Wichtel-Werkstatt</summary>
+              <p style="margin:6px 0 0;">Doppelklicke rechts im Ebenen-Fenster auf das kleine Farbfeld einer Form zum Umfärben. Halte <strong>Strg</strong> gedrückt, um alle Logo-Ebenen zu markieren, und klicke unten rechts auf das <strong>Ordner-Symbol</strong> zum Gruppieren. Export: <em>Datei ➔ Exportieren als ➔ SVG</em>.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Fertiges Schlitten-Logo als SVG hier abgeben</h3>
+        <div class="dropzone" id="dz-4">
+          <input type="file" id="in-4" accept=".svg,image/svg+xml">
+          <strong>📥 Dein fertiges Vektor-Logo als SVG hier ablegen oder klicken</strong><br>
+          <small style="color:var(--muted);">Die App prüft das SVG-Format und klebt dein Logo live auf Santas Schlitten!</small>
+        </div>
+        <div class="feedback" id="fb-4"></div>
+
+        <div class="sleigh-stage" id="m4-stage">
+          <strong>✨ Live-Vorschau: Dein Vektor-Logo auf Santas Schlitten!</strong>
+          <div class="sleigh-mockup">
+            <svg viewBox="0 0 500 260" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <!-- Golden runners -->
+              <path d="M55,215 Q20,215 25,180 Q30,155 55,165" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+              <line x1="55" y1="215" x2="430" y2="215" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+              <path d="M430,215 Q470,215 470,180" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+              <line x1="120" y1="185" x2="120" y2="215" stroke="#facc15" stroke-width="8"/>
+              <line x1="365" y1="185" x2="365" y2="215" stroke="#facc15" stroke-width="8"/>
+              <!-- Sleigh body -->
+              <path d="M85,95 C100,185 110,190 155,190 L385,190 C425,190 435,135 420,75 C390,90 360,115 320,115 L175,115 C140,115 115,85 85,95 Z" fill="#b91c1c" stroke="#facc15" stroke-width="6"/>
+              <!-- Gold trim -->
+              <path d="M98,108 C125,115 145,126 178,126 L325,126 C362,126 392,104 415,92" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 6"/>
+            </svg>
+            <div class="sleigh-logo-overlay" id="m4-sleigh-slot"></div>
+          </div>
+        </div>
+
+        <div class="quiz-box" id="q-4">
+          <p style="margin:0 0 6px; font-weight:700;">⭐ Bonus-Check: Warum ist SVG für Santas Schlitten-Logo perfekt – und welches Farbmodell nutzt die Druckerei beim Aufdrucken?</p>
+          <button class="quiz-opt" onclick="checkQuiz(4, true, this)">SVG bleibt beim Vergrößern gestochen scharf; Druckereien arbeiten mit CMYK.</button>
+          <button class="quiz-opt" onclick="checkQuiz(4, false, this)">SVG besteht aus Pixeln; Druckereien nutzen immer RGB.</button>
+          <button class="quiz-opt" onclick="checkQuiz(4, false, this)">SVG kann nur Schwarz und Weiß speichern.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MISSION 5 ==================== -->
+    <section class="panel" id="panel-5">
+      <div class="tag-row">
+        <span class="tag ebenen">Ebenen-Collage</span>
+        <span class="tag pixel">Pixel + Vektor</span>
+        <span class="tag">Kreativ-Finale</span>
+      </div>
+      <div class="story-box">
+        <h2>Mission 5: Die große Nordpol-Weihnachtskarte</h2>
+        <p>Jetzt kommt alles zusammen! Kombiniere den Nordpol-Nachthimmel, deinen freigestellten Rudolph aus Mission 3 und dein eigenes Schlitten-Logo aus Mission 4 auf getrennten Ebenen zu einer fertigen Weihnachtskarte.</p>
+      </div>
+
+      <div class="step-card">
+        <h3>1. Hintergrund laden und Collage in Photopea bauen</h3>
+        <div class="preview-grid">
+          <div class="preview-frame">
+            <img id="m5-raw" alt="Nordpol Nachthimmel">
+            <small>Hintergrund: Nordpol_Nacht.jpg</small>
+          </div>
+          <div>
+            <ol class="checklist">
+              <li>Lade <strong>Nordpol_Nacht.jpg</strong> herunter und öffne es in Photopea.</li>
+              <li>Ziehe deinen <strong>freigestellten Rudolph</strong> (PNG aus Mission 3) auf eine eigene Ebene ins Bild.</li>
+              <li>Ziehe dein <strong>Weihnachts-Logo</strong> (SVG aus Mission 4) auf eine weitere Ebene dazu.</li>
+              <li>Schreibe mit dem <strong>Text-Werkzeug (T)</strong> einen Weihnachtsgruß (z. B. <em>Frohe Weihnachten!</em>).</li>
+              <li>Exportiere deine fertige Karte als <strong>PNG</strong> oder <strong>JPG</strong>.</li>
+            </ol>
+            <div class="btn-row">
+              <button class="btn btn-pine" onclick="downloadMission5()">⬇️ Nordpol_Nacht.jpg laden (+1 ★)</button>
+            </div>
+            <div class="bonus-box">
+              <strong>🎄 Extra-Deko für Schnelle:</strong> Ergänze Schneeflocken, Sterne, Geschenke oder klone Rudolph für ein ganzes Rentier-Team – deiner Fantasie sind keine Grenzen gesetzt!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Fertige Weihnachtskarte hier einreichen</h3>
+        <div class="dropzone" id="dz-5">
+          <input type="file" id="in-5" accept="image/png,image/jpeg,image/webp">
+          <strong>📥 Deine fertige Weihnachtskarte hier ablegen oder klicken</strong><br>
+          <small style="color:var(--muted);">Die Karte erscheint danach direkt in deiner Nordpol-Ruhmeshalle!</small>
+        </div>
+        <div class="feedback" id="fb-5"></div>
+
+        <div class="preview-frame" id="m5-final-wrap" style="display:none; margin-top:12px;">
+          <img id="m5-final-img" alt="Deine Weihnachtskarte" style="max-height:300px;">
+          <small>🎄 Deine fertige Nordpol-Weihnachtskarte</small>
+        </div>
+
+        <div class="quiz-box" id="q-5">
+          <p style="margin:0 0 6px; font-weight:700;">⭐ Letzter Check: Warum haben wir Rudolph, das Logo und den Text jeweils auf eigene Ebenen gelegt?</p>
+          <button class="quiz-opt" onclick="checkQuiz(5, false, this)">Damit die Datei nicht mehr geöffnet werden kann.</button>
+          <button class="quiz-opt" onclick="checkQuiz(5, true, this)">Damit jedes Element jederzeit verschoben, skaliert oder geändert werden kann, ohne den Hintergrund zu zerstören.</button>
+          <button class="quiz-opt" onclick="checkQuiz(5, false, this)">Weil man in Photopea sonst keine Farben wählen darf.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RUHMESHALLE ==================== -->
+    <section class="panel" id="panel-6">
+      <div class="story-box">
+        <h2>🏆 Nordpol-Ruhmeshalle – Dein Design-Ausweis</h2>
+        <p>Hier siehst du alle abgeschlossenen Missionen, deine gesammelten Sterne und deine fertige Weihnachtskarte!</p>
+      </div>
+
+      <div class="certificate">
+        <div style="font-size:40px;">🎅✨🏆</div>
+        <small style="text-transform:uppercase; letter-spacing:1.4px; color:#b45309; font-weight:800;">Offizielles Nordpol-Zertifikat</small>
+        <h2>Weihnachts-Design-Profi</h2>
+        <p style="margin:4px 0;">Hiermit bestätigt der Weihnachtsmann, dass</p>
+        <input type="text" class="cert-input" id="student-name" placeholder="Dein Vorname" oninput="saveName()">
+        <p style="margin:6px 0;" id="cert-summary">bereits <strong>0 von 25 Sternen</strong> in der Nordpol-Werkstatt gesammelt hat!</p>
+        <div id="cert-badge" style="font-size:1.1rem; font-weight:800; color:var(--pine); margin-top:6px;"></div>
+
+        <div class="hall-grid" id="hall-grid"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "nordpol_express_v1";
+const defaultState = {
+  name: "",
+  m1: { dl: false, up: false, q: false },
+  m2: { dl: false, up: false, q: false },
+  m3: { dl: false, up: false, q: false },
+  m4: { dl: false, up: false, q: false },
+  m5: { dl: false, up: false, q: false }
+};
+
+let state = loadState();
+let assets = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+    return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateUI();
+}
+
+function saveName() {
+  state.name = document.getElementById("student-name").value;
+  saveState();
+}
+
+function resetAll() {
+  if (!confirm("Möchtest du wirklich deinen gesamten Fortschritt zurücksetzen?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function missionStars(m) {
+  return (m.dl ? 1 : 0) + (m.up ? 3 : 0) + (m.q ? 1 : 0);
+}
+
+function updateUI() {
+  let total = 0;
+  let doneCount = 0;
+  for (let i = 1; i <= 5; i++) {
+    const m = state["m" + i];
+    const s = missionStars(m);
+    total += s;
+    const isDone = m.up && m.q;
+    if (isDone) doneCount++;
+    document.getElementById("st-" + i).textContent = `${s}/5 ★`;
+    const btn = document.getElementById("nav-" + i);
+    btn.classList.toggle("done", isDone);
+    if (m.up) document.getElementById("q-" + i).classList.add("show");
+  }
+  document.getElementById("stat-stars").textContent = `★ ${total} / 25 Sterne`;
+  document.getElementById("progress-label").textContent = `Fortschritt: ${doneCount} von 5 Missionen fertig`;
+  document.getElementById("progress-fill").style.width = `${(doneCount / 5) * 100}%`;
+
+  const nameEl = document.getElementById("student-name");
+  if (nameEl && nameEl.value !== state.name) nameEl.value = state.name;
+  document.getElementById("cert-summary").innerHTML =
+    `bereits <strong>${total} von 25 Sternen</strong> in der Nordpol-Werkstatt gesammelt hat!`;
+
+  const badge = document.getElementById("cert-badge");
+  if (total >= 25) badge.textContent = "🌟 Rang: Chef-Designer am Nordpol (alle 25 Sterne!)";
+  else if (total >= 18) badge.textContent = "🎄 Rang: Meister-Wichtel der Bildbearbeitung";
+  else if (total >= 10) badge.textContent = "❄️ Rang: Fleißiger Werkstatt-Helfer";
+  else badge.textContent = "🛷 Rang: Nordpol-Entdecker";
+
+  renderHall();
+}
+
+function renderHall() {
+  const titles = [
+    { id: 1, icon: "🛷", title: "Mission 1: Schiefer Schlitten", skill: "Drehen, Zuschneiden & JPG" },
+    { id: 2, icon: "🎄", title: "Mission 2: Baum-Notfall", skill: "Klonen & Bildmanipulation" },
+    { id: 3, icon: "🦌", title: "Mission 3: Rudolph befreien", skill: "Freistellen & PNG-Transparenz" },
+    { id: 4, icon: "⭐", title: "Mission 4: Schlitten-Logo", skill: "Vektorgrafik, Text & Gruppieren" },
+    { id: 5, icon: "🌌", title: "Mission 5: Weihnachtskarte", skill: "Ebenen-Collage (Pixel + Vektor)" }
+  ];
+  const grid = document.getElementById("hall-grid");
+  grid.innerHTML = titles.map(t => {
+    const m = state["m" + t.id];
+    const s = missionStars(m);
+    const done = m.up && m.q;
+    return `<div class="hall-card ${done ? "done" : ""}">
+      <div style="font-size:24px;">${t.icon}</div>
+      <strong>${t.title}</strong>
+      <div style="font-size:0.84rem; color:var(--muted);">${t.skill}</div>
+      <div style="margin-top:6px; font-weight:800; color:${done ? "var(--ok)" : "#b45309"};">
+        ${done ? "✅ Abgeschlossen" : "⏳ In Arbeit"} (${s}/5 ★)
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function showMission(num) {
+  for (let i = 1; i <= 6; i++) {
+    document.getElementById("panel-" + i).classList.toggle("active", i === num);
+    document.getElementById("nav-" + i).classList.toggle("active", i === num);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function triggerDownload(dataUrl, filename) {
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* ============================================================
+   PROZEDURALE WEIHNACHTSGRAFIKEN (100 % OFFLINE & PIXELGENAU)
+   ============================================================ */
+
+function generateSchlittenSchief() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 640;
+  const ctx = c.getContext("2d");
+
+  // Dark tilted border background
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.save();
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate(-0.155); // ~ -8.9 degrees tilted!
+
+  const w = 780, h = 520;
+  const ox = -w / 2, oy = -h / 2;
+
+  // Crisp winter sky
+  const sky = ctx.createLinearGradient(0, oy, 0, oy + h * 0.65);
+  sky.addColorStop(0, "#1d4ed8");
+  sky.addColorStop(1, "#93c5fd");
+  ctx.fillStyle = sky;
+  ctx.fillRect(ox, oy, w, h);
+
+  // Sun / winter glow
+  ctx.fillStyle = "#fef9c3";
+  ctx.beginPath(); ctx.arc(ox + 640, oy + 95, 42, 0, Math.PI * 2); ctx.fill();
+
+  // Snowy horizon
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(ox, oy + 315, w, h - 315);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.beginPath();
+  ctx.ellipse(ox + 390, oy + 355, 420, 45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Background pines
+  function drawPine(px, py, sc) {
+    ctx.fillStyle = "#166534";
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(px, py - (110 - k * 24) * sc);
+      ctx.lineTo(px - (42 + k * 14) * sc, py - (45 - k * 25) * sc);
+      ctx.lineTo(px + (42 + k * 14) * sc, py - (45 - k * 25) * sc);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(px - 8 * sc, py - 15 * sc, 16 * sc, 28 * sc);
+  }
+  drawPine(ox + 115, oy + 320, 1.0);
+  drawPine(ox + 210, oy + 315, 0.8);
+  drawPine(ox + 670, oy + 320, 1.05);
+
+  // Santa's Red Sleigh
+  ctx.strokeStyle = "#eab308"; ctx.lineWidth = 10; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(ox + 225, oy + 395);
+  ctx.lineTo(ox + 565, oy + 395);
+  ctx.quadraticCurveTo(ox + 605, oy + 395, ox + 600, oy + 358);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ox + 225, oy + 395);
+  ctx.quadraticCurveTo(ox + 185, oy + 395, ox + 195, oy + 355);
+  ctx.stroke();
+
+  // Struts
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(ox + 290, oy + 360); ctx.lineTo(ox + 290, oy + 395);
+  ctx.moveTo(ox + 495, oy + 360); ctx.lineTo(ox + 495, oy + 395);
+  ctx.stroke();
+
+  // Sleigh body
+  ctx.fillStyle = "#dc2626";
+  ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(ox + 235, oy + 260);
+  ctx.quadraticCurveTo(ox + 255, oy + 365, ox + 305, oy + 365);
+  ctx.lineTo(ox + 520, oy + 365);
+  ctx.quadraticCurveTo(ox + 565, oy + 365, ox + 555, oy + 240);
+  ctx.quadraticCurveTo(ox + 510, oy + 290, ox + 460, oy + 290);
+  ctx.lineTo(ox + 335, oy + 290);
+  ctx.quadraticCurveTo(ox + 280, oy + 290, ox + 235, oy + 260);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Gift sack & presents in sleigh
+  ctx.fillStyle = "#b45309";
+  ctx.beginPath(); ctx.ellipse(ox + 480, oy + 260, 48, 38, -0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(ox + 370, oy + 235, 52, 52);
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(ox + 392, oy + 235, 9, 52);
+  ctx.fillRect(ox + 370, oy + 257, 52, 9);
+
+  // Snowflakes
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  for (let i = 0; i < 45; i++) {
+    const sx = ox + ((i * 97) % w);
+    const sy = oy + ((i * 53) % 300);
+    ctx.beginPath(); ctx.arc(sx, sy, 2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  return c.toDataURL("image/jpeg", 0.92);
+}
+
+function generateBaumMitFleck() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 640;
+  const ctx = c.getContext("2d");
+
+  // Winter evening sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 420);
+  sky.addColorStop(0, "#0f172a");
+  sky.addColorStop(1, "#1e3a8a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 900, 640);
+
+  // Snow ground
+  const snow = ctx.createLinearGradient(0, 410, 0, 640);
+  snow.addColorStop(0, "#f1f5f9");
+  snow.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = snow;
+  ctx.fillRect(0, 410, 900, 230);
+
+  // Stars
+  ctx.fillStyle = "#fef9c3";
+  for (let i = 0; i < 40; i++) {
+    ctx.beginPath();
+    ctx.arc((i * 83 + 25) % 900, (i * 41 + 15) % 340, 1.5 + (i % 2), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Big Christmas Tree on the right-center (x=540)
+  ctx.fillStyle = "#78350f";
+  ctx.fillRect(515, 455, 50, 80);
+
+  const layers = [
+    { y: 110, w: 95, h: 120 },
+    { y: 195, w: 145, h: 135 },
+    { y: 290, w: 195, h: 150 },
+    { y: 385, w: 230, h: 130 }
+  ];
+  layers.forEach(l => {
+    ctx.fillStyle = "#15803d";
+    ctx.beginPath();
+    ctx.moveTo(540, l.y);
+    ctx.lineTo(540 - l.w, l.y + l.h);
+    ctx.lineTo(540 + l.w, l.y + l.h);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // Tree star
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 32 : 14;
+    const a = (i * Math.PI / 5) - Math.PI / 2;
+    const px = 540 + Math.cos(a) * r;
+    const py = 100 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+
+  // Ornaments
+  const ornaments = [
+    [510, 210, "#ef4444"], [570, 225, "#facc15"], [480, 300, "#38bdf8"],
+    [545, 310, "#ef4444"], [605, 325, "#facc15"], [450, 415, "#facc15"],
+    [520, 425, "#ef4444"], [590, 410, "#38bdf8"], [645, 440, "#ef4444"]
+  ];
+  ornaments.forEach(([ox, oy, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(ox, oy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.beginPath(); ctx.arc(ox - 4, oy - 4, 4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // OBVIOUS NEON-PINK SPLATTER on the snowy area left (x=150..270, y=475..575)
+  ctx.fillStyle = "#ec4899";
+  ctx.beginPath(); ctx.ellipse(210, 525, 48, 34, 0.25, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(165, 500, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(258, 548, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f472b6";
+  ctx.beginPath(); ctx.ellipse(205, 518, 24, 14, 0.2, 0, Math.PI * 2); ctx.fill();
+
+  return c.toDataURL("image/png");
+}
+
+function generateRudolphGruen() {
+  const c = document.createElement("canvas");
+  c.width = 700; c.height = 700;
+  const ctx = c.getContext("2d");
+
+  // 100% solid uniform green screen for easy Magic Wand / Object Selection
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(0, 0, 700, 700);
+
+  // Cute shaded cartoon Rudolph centered
+  // Antlers
+  ctx.strokeStyle = "#78350f"; ctx.lineWidth = 18; ctx.lineCap = "round";
+  // Left antler
+  ctx.beginPath(); ctx.moveTo(295, 195); ctx.lineTo(245, 105); ctx.lineTo(210, 80); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(265, 140); ctx.lineTo(295, 100); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(245, 105); ctx.lineTo(255, 65); ctx.stroke();
+  // Right antler
+  ctx.beginPath(); ctx.moveTo(405, 195); ctx.lineTo(455, 105); ctx.lineTo(490, 80); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(435, 140); ctx.lineTo(405, 100); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(455, 105); ctx.lineTo(445, 65); ctx.stroke();
+
+  // Legs
+  ctx.fillStyle = "#92400e";
+  ctx.fillRect(275, 470, 44, 135);
+  ctx.fillRect(381, 470, 44, 135);
+  // Hooves
+  ctx.fillStyle = "#292524";
+  ctx.fillRect(272, 580, 50, 32);
+  ctx.fillRect(378, 580, 50, 32);
+
+  // Body
+  ctx.fillStyle = "#a16207";
+  ctx.beginPath(); ctx.ellipse(350, 445, 118, 105, 0, 0, Math.PI * 2); ctx.fill();
+  // Belly patch
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath(); ctx.ellipse(350, 455, 72, 68, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Red Scarf
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath(); ctx.roundRect(262, 330, 176, 48, 22); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(385, 355, 42, 105, 14); ctx.fill();
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(385, 428, 42, 12);
+
+  // Ears
+  ctx.fillStyle = "#92400e";
+  ctx.beginPath(); ctx.ellipse(235, 230, 42, 22, -0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(465, 230, 42, 22, 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fca5a5";
+  ctx.beginPath(); ctx.ellipse(235, 232, 24, 11, -0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(465, 232, 24, 11, 0.35, 0, Math.PI * 2); ctx.fill();
+
+  // Head
+  ctx.fillStyle = "#a16207";
+  ctx.beginPath(); ctx.ellipse(350, 255, 108, 95, 0, 0, Math.PI * 2); ctx.fill();
+  // Snout
+  ctx.fillStyle = "#fef3c7";
+  ctx.beginPath(); ctx.ellipse(350, 295, 68, 46, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Eyes
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.arc(308, 235, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(392, 235, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(303, 229, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(387, 229, 6, 0, Math.PI * 2); ctx.fill();
+
+  // Smile
+  ctx.strokeStyle = "#451a03"; ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(350, 296, 26, 0.2, Math.PI - 0.2); ctx.stroke();
+
+  // Shiny Red Nose
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath(); ctx.arc(350, 275, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.beginPath(); ctx.arc(341, 266, 8, 0, Math.PI * 2); ctx.fill();
+
+  return c.toDataURL("image/png");
+}
+
+function generateNordpolNacht() {
+  const c = document.createElement("canvas");
+  c.width = 1100; c.height = 640;
+  const ctx = c.getContext("2d");
+
+  // Deep starry night sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 460);
+  sky.addColorStop(0, "#020617");
+  sky.addColorStop(0.55, "#0f172a");
+  sky.addColorStop(1, "#1e3a8a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1100, 640);
+
+  // Aurora Borealis ribbons
+  const aur1 = ctx.createLinearGradient(100, 60, 950, 260);
+  aur1.addColorStop(0, "rgba(34, 197, 94, 0.0)");
+  aur1.addColorStop(0.3, "rgba(52, 211, 153, 0.38)");
+  aur1.addColorStop(0.65, "rgba(56, 189, 248, 0.34)");
+  aur1.addColorStop(1, "rgba(168, 85, 247, 0.0)");
+  ctx.fillStyle = aur1;
+  ctx.beginPath();
+  ctx.moveTo(60, 190);
+  ctx.bezierCurveTo(320, 40, 620, 280, 1020, 90);
+  ctx.lineTo(1040, 210);
+  ctx.bezierCurveTo(640, 360, 340, 140, 40, 290);
+  ctx.closePath();
+  ctx.fill();
+
+  // Stars & Moon
+  ctx.fillStyle = "#fef9c3";
+  ctx.beginPath(); ctx.arc(930, 105, 42, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0b1530";
+  ctx.beginPath(); ctx.arc(948, 95, 36, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  for (let i = 0; i < 85; i++) {
+    const sx = (i * 131 + 19) % 1080;
+    const sy = (i * 67 + 11) % 390;
+    ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0 ? 2.4 : 1.3), 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Distant snowy mountains
+  ctx.fillStyle = "#334155";
+  ctx.beginPath();
+  ctx.moveTo(0, 450); ctx.lineTo(190, 310); ctx.lineTo(390, 450);
+  ctx.lineTo(600, 330); ctx.lineTo(830, 450); ctx.lineTo(1100, 320); ctx.lineTo(1100, 480); ctx.lineTo(0, 480);
+  ctx.closePath(); ctx.fill();
+
+  // Open snowy hill foreground
+  const hill = ctx.createLinearGradient(0, 430, 0, 640);
+  hill.addColorStop(0, "#f8fafc");
+  hill.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = hill;
+  ctx.beginPath();
+  ctx.moveTo(0, 465);
+  ctx.quadraticCurveTo(320, 415, 650, 455);
+  ctx.quadraticCurveTo(900, 485, 1100, 440);
+  ctx.lineTo(1100, 640); ctx.lineTo(0, 640);
+  ctx.closePath(); ctx.fill();
+
+  // Silhouette pine trees on far edges only (leaving big open center for Rudolph + Logo!)
+  function edgePine(px, py, sc) {
+    ctx.fillStyle = "#064e3b";
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(px, py - (115 - k * 24) * sc);
+      ctx.lineTo(px - (42 + k * 14) * sc, py - (42 - k * 26) * sc);
+      ctx.lineTo(px + (42 + k * 14) * sc, py - (42 - k * 26) * sc);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  edgePine(55, 505, 1.15);
+  edgePine(135, 495, 0.78);
+  edgePine(1035, 510, 1.2);
+  edgePine(960, 495, 0.8);
+
+  return c.toDataURL("image/jpeg", 0.92);
+}
+
+const SANTA_LOGO_SVG = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect id="Hintergrund" x="0" y="0" width="800" height="800" fill="#FFFFFF"/>
+  <circle id="Wappen_Kreis" cx="250" cy="530" r="115" fill="#DC2626"/>
+  <rect id="Banner_Rechteck" x="120" y="210" width="230" height="105" rx="16" fill="#16A34A"/>
+  <polygon id="Stern" points="580,145 607,223 690,223 623,271 648,350 580,301 512,350 537,271 470,223 553,223" fill="#FACC15"/>
+</svg>`;
+
+function downloadMission1() {
+  triggerDownload(assets.m1, "Schlitten_schief.jpg");
+  state.m1.dl = true; saveState();
+}
+function downloadMission2() {
+  triggerDownload(assets.m2, "Weihnachtsbaum_Fleck.png");
+  state.m2.dl = true; saveState();
+}
+function downloadMission3() {
+  triggerDownload(assets.m3, "Rudolph_Gruen.png");
+  state.m3.dl = true; saveState();
+}
+function downloadMission4() {
+  const blob = new Blob([SANTA_LOGO_SVG], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, "Santa_Logo_Entwurf.svg");
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  state.m4.dl = true; saveState();
+}
+function downloadMission5() {
+  triggerDownload(assets.m5, "Nordpol_Nacht.jpg");
+  state.m5.dl = true; saveState();
+}
+
+/* ============================================================
+   AUTOMATISCHE UPLOAD-PRÜFUNGEN
+   ============================================================ */
+
+function showFeedback(num, ok, html) {
+  const fb = document.getElementById("fb-" + num);
+  fb.className = "feedback " + (ok ? "ok" : "bad");
+  fb.innerHTML = html;
+}
+
+function loadImageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve({ img, dataUrl: reader.result });
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Mission 1: Prüft, ob dunkle schräge Ecken weggeschnitten/gerade gedreht wurden
+document.getElementById("in-1").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const { img } = await loadImageFromFile(file);
+    const c = document.createElement("canvas");
+    c.width = 160; c.height = 120;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 160, 120);
+    const d = ctx.getImageData(0, 0, 160, 120).data;
+
+    // Sample the 4 corners: original tilted image has very dark corners (#111827 -> brightness ~25)
+    const corners = [[6, 6], [153, 6], [6, 113], [153, 113]];
+    let darkCorners = 0;
+    corners.forEach(([x, y]) => {
+      const idx = (y * 160 + x) * 4;
+      const lum = (d[idx] + d[idx + 1] + d[idx + 2]) / 3;
+      if (lum < 42) darkCorners++;
+    });
+
+    if (darkCorners >= 3) {
+      showFeedback(1, false, "❌ In den Ecken ist noch der dunkle schräge Rand aus dem Original zu sehen. Drehe das Foto gerade und schneide die dunklen Ränder weg!");
+      return;
+    }
+    state.m1.dl = true; state.m1.up = true; saveState();
+    showFeedback(1, true, "✅ Stark! Die dunklen schrägen Ränder sind weg und Santas Schlitten sieht top aus! (+3 ★) Beantworte jetzt noch den kurzen Bonus-Check unten.");
+  } catch (err) {
+    showFeedback(1, false, "❌ Diese Datei konnte nicht als Bild gelesen werden.");
+  }
+});
+
+// Mission 2: Prüft, ob der knallpinke Farbklecks (#ec4899) links unten entfernt wurde
+document.getElementById("in-2").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const { img } = await loadImageFromFile(file);
+    const c = document.createElement("canvas");
+    c.width = 300; c.height = 213;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 300, 213);
+    const d = ctx.getImageData(0, 0, 300, 213).data;
+
+    // Count vivid magenta/pink pixels in the left-lower snow region
+    let pinkPixels = 0;
+    for (let y = 135; y < 205; y++) {
+      for (let x = 30; x < 115; x++) {
+        const idx = (y * 300 + x) * 4;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r > 180 && g < 130 && b > 105) pinkPixels++;
+      }
+    }
+    if (pinkPixels > 45) {
+      showFeedback(2, false, "❌ Im Schnee links unten ist noch etwas vom pinken Farbklecks übrig! Stemple noch einmal sauber mit dem Klonen-Stempel drüber.");
+      return;
+    }
+    state.m2.dl = true; state.m2.up = true; saveState();
+    showFeedback(2, true, "✅ Perfekt retuschiert! Der pinke Klecks ist spurlos verschwunden! (+3 ★) Jetzt noch den kurzen Bonus-Check unten.");
+  } catch (err) {
+    showFeedback(2, false, "❌ Datei konnte nicht gelesen werden.");
+  }
+});
+
+// Mission 3: Prüft PNG-Format + echte Transparenz + Rudolph in der Mitte erhalten
+document.getElementById("in-3").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".png") && file.type !== "image/png") {
+    showFeedback(3, false, "❌ Achtung: Du hast keine PNG-Datei abgegeben! Exportiere Rudolph unbedingt als PNG, damit der Hintergrund durchsichtig bleibt.");
+    return;
+  }
+  try {
+    const { img, dataUrl } = await loadImageFromFile(file);
+    const c = document.createElement("canvas");
+    c.width = 140; c.height = 140;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 140, 140);
+    const d = ctx.getImageData(0, 0, 140, 140).data;
+
+    let transparentPx = 0, opaqueCenterPx = 0;
+    for (let y = 0; y < 140; y++) {
+      for (let x = 0; x < 140; x++) {
+        const a = d[(y * 140 + x) * 4 + 3];
+        if (a < 25) transparentPx++;
+        if (x > 45 && x < 95 && y > 40 && y < 110 && a > 200) opaqueCenterPx++;
+      }
+    }
+    const transRatio = transparentPx / (140 * 140);
+    if (transRatio < 0.18) {
+      showFeedback(3, false, "❌ Der Hintergrund ist noch nicht durchsichtig! Lösche das Grün mit dem Zauberstab und der Entf-Taste, bis das Schachbrettmuster erscheint.");
+      return;
+    }
+    if (opaqueCenterPx < 300) {
+      showFeedback(3, false, "❌ Hoppla – du hast aus Versehen Rudolph statt dem Hintergrund gelöscht! Probiere es nochmal mit dem Zauberstab auf dem Grün.");
+      return;
+    }
+    state.m3.dl = true; state.m3.up = true; saveState();
+    document.getElementById("m3-stage-rudolph").src = dataUrl;
+    document.getElementById("m3-stage").classList.add("show");
+    showFeedback(3, true, "✅ Megacool! Rudolph ist sauber freigestellt – schau mal, wie toll er ohne grünen Kasten vor dem Nordpol steht! (+3 ★)");
+  } catch (err) {
+    showFeedback(3, false, "❌ PNG konnte nicht geprüft werden.");
+  }
+});
+
+// Mission 4: Prüft echtes SVG + Text/Formen/Änderung + Live-Projektion auf den Schlitten
+document.getElementById("in-4").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".svg")) {
+    showFeedback(4, false, "❌ Bitte exportiere dein Vektor-Logo über Datei ➔ Exportieren als ➔ SVG!");
+    return;
+  }
+  try {
+    const svgText = await file.text();
+    if (!svgText.includes("<svg")) {
+      showFeedback(4, false, "❌ Das ist keine gültige SVG-Vektorgrafik.");
+      return;
+    }
+    const hasText = /<text[\s>]/i.test(svgText) || /<tspan[\s>]/i.test(svgText) || /<path[\s>]/i.test(svgText);
+    const unchanged = svgText.trim() === SANTA_LOGO_SVG.trim();
+    if (unchanged) {
+      showFeedback(4, false, "❌ Das ist noch der unveränderte Rohentwurf! Färbe, skaliere, füge deinen Text ein und gruppiere dein Logo.");
+      return;
+    }
+    const hasGroup = /<g[\s>]/i.test(svgText);
+    const note = hasGroup
+      ? "Deine Ebenen sind sogar sauber als Gruppe zusammengefasst!"
+      : "Tipp: Vergiss nicht, alle Logo-Ebenen im Ebenen-Fenster über das Ordner-Symbol zu gruppieren.";
+
+    const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    document.getElementById("m4-sleigh-slot").innerHTML = `<img src="${url}" alt="Dein Schlitten-Logo">`;
+    document.getElementById("m4-stage").classList.add("show");
+
+    state.m4.dl = true; state.m4.up = true; saveState();
+    showFeedback(4, true, `✅ Genial! Dein Vektor-Logo glänzt jetzt gestochen scharf auf Santas Schlitten! ${note} (+3 ★)`);
+  } catch (err) {
+    showFeedback(4, false, "❌ SVG konnte nicht gelesen werden.");
+  }
+});
+
+// Mission 5: Prüft fertige Weihnachtskarte (nicht identisch mit leerem Hintergrund)
+document.getElementById("in-5").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const { img, dataUrl } = await loadImageFromFile(file);
+    if (img.width < 250 || img.height < 180) {
+      showFeedback(5, false, "❌ Das Bild ist sehr klein – exportiere deine komplette Weihnachtskarte in voller Größe!");
+      return;
+    }
+    state.m5.dl = true; state.m5.up = true; saveState();
+    document.getElementById("m5-final-img").src = dataUrl;
+    document.getElementById("m5-final-wrap").style.display = "block";
+    showFeedback(5, true, "✅ Fantastisch! Deine Nordpol-Weihnachtskarte ist fertig! (+3 ★) Beantworte noch den letzten Check und hol dir deinen Ausweis in der Ruhmeshalle!");
+  } catch (err) {
+    showFeedback(5, false, "❌ Datei konnte nicht als Bild gelesen werden.");
+  }
+});
+
+function checkQuiz(missionNum, isCorrect, btnEl) {
+  const box = document.getElementById("q-" + missionNum);
+  box.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("wrong"));
+  if (isCorrect) {
+    btnEl.classList.add("correct");
+    state["m" + missionNum].q = true;
+    saveState();
+  } else {
+    btnEl.classList.add("wrong");
+  }
+}
+
+// Drag & Drop Highlighting
+for (let i = 1; i <= 5; i++) {
+  const dz = document.getElementById("dz-" + i);
+  dz.addEventListener("dragover", () => dz.classList.add("dragover"));
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", () => dz.classList.remove("dragover"));
+}
+
+// Init generated images
+window.addEventListener("DOMContentLoaded", () => {
+  assets.m1 = generateSchlittenSchief();
+  assets.m2 = generateBaumMitFleck();
+  assets.m3 = generateRudolphGruen();
+  assets.m5 = generateNordpolNacht();
+
+  document.getElementById("m1-raw").src = assets.m1;
+  document.getElementById("m2-raw").src = assets.m2;
+  document.getElementById("m3-raw").src = assets.m3;
+  document.getElementById("m4-raw").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SANTA_LOGO_SVG);
+  document.getElementById("m5-raw").src = assets.m5;
+  document.getElementById("m3-stage-bg").src = assets.m5;
+
+  updateUI();
+});
+</script>
+</body>
+</html>

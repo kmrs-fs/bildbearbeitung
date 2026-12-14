@@ -54,12 +54,31 @@
     border: 2px solid var(--border);
     border-radius: 18px;
     padding: 26px;
+    margin-bottom: 20px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 20px;
     transition: transform 0.14s, border-color 0.15s;
+  }
+
+  .card.xmas:hover {
+    border-color: #b91c1c;
+  }
+
+  .badge.xmas {
+    background: linear-gradient(135deg, #14532d, #b91c1c);
+    color: #fff;
+  }
+
+  .btn.xmas {
+    background: #b91c1c;
+    box-shadow: 0 4px 10px rgba(185, 28, 28, 0.25);
+  }
+
+  .btn.xmas:hover {
+    background: #991b1b;
   }
 
   .card:hover {
@@ -122,6 +141,15 @@
   </header>
 
   <main>
+    <div class="card xmas">
+      <div class="badge xmas">🛷</div>
+      <div class="card-body">
+        <h2>Mission Nordpol-Express</h2>
+        <p>Hilf dem Weihnachtsmann in 5 Missionen mit Drehen, Zuschneiden, Klonen, Freistellen, Vektor-Logo und Ebenen-Collage in Photopea.</p>
+        <a class="btn xmas" href="./Mission_Nordpol_Express.html">Weihnachts-Mission starten ➔</a>
+      </div>
+    </div>
+
     <div class="card">
       <div class="badge">NR</div>
       <div class="card-body">
